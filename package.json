@@ -1,0 +1,10 @@
+{
+  "name": "vapingfrogs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --hot server.ts",
+    "start": "NODE_ENV=production bun server.ts",
+    "test": "bun test"
+  }
+}
