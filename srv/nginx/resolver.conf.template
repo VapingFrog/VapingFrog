@@ -1,0 +1,3 @@
+# Rendered at container start by the nginx image entrypoint into /tmp/ (tmpfs; rootfs is read-only).
+# NGINX_LOCAL_RESOLVERS = the nameserver(s) from /etc/resolv.conf, i.e. the podman network DNS.
+resolver ${NGINX_LOCAL_RESOLVERS} valid=10s ipv6=off;

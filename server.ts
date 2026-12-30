@@ -1,34 +1,26 @@
-import { Database } from "bun:sqlite";
+// Development server: HTML pages (bundled on the fly by Bun) + the API.
+// Production does not use this file: see srv/ (built by `bun run build`).
 import home from "./public/index.html";
+import howItWorks from "./public/how-it-works.html";
+import aboutUs from "./public/about-us.html";
+import { apiRoutes, serveOptions } from "./api.ts";
 
-const db = new Database(process.env.DB_PATH ?? "frogs.sqlite");
-db.run(`CREATE TABLE IF NOT EXISTS messages (
-  id INTEGER PRIMARY KEY,
-  token TEXT NOT NULL,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
-)`);
+export { db } from "./db.ts";
 
-// Fernet token = 0x80 + timestamp → base64url always starts with "gAAAAA". Only ciphertext is ever accepted.
-const TOKEN_RE = /^gAAAAA[A-Za-z0-9_-]+=*$/;
-const MAX_TOKEN = 20_000;
-
-// ponytail: no rate limit / moderation yet; add before exposing publicly
 export const server = Bun.serve({
-  port: Number(process.env.PORT ?? 3000),
+  ...serveOptions,
   routes: {
     "/": home,
-    "/api/messages": {
-      GET: () =>
-        Response.json(db.query("SELECT id, token, created_at FROM messages ORDER BY id DESC LIMIT 100").all()),
-      POST: async (req) => {
-        const body = await req.json().catch(() => null);
-        const token = body?.token;
-        if (typeof token !== "string" || token.length > MAX_TOKEN || !TOKEN_RE.test(token))
-          return Response.json({ error: "Only sealed tokens may be pinned to the board." }, { status: 400 });
-        const row = db.query("INSERT INTO messages (token) VALUES (?) RETURNING id, token, created_at").get(token);
-        return Response.json(row, { status: 201 });
-      },
-    },
+    "/how-it-works": howItWorks,
+    "/about-us": aboutUs,
+    "/favicon.ico": Bun.file("./public/favicon.png"),
+    "/logo.jpeg": Bun.file("./public/logo.jpeg"),
+    // CSS refers to fonts by absolute URL (see externals.ts); in production nginx serves them
+    "/fonts/:file": (req) =>
+      /^[a-z0-9-]+\.woff2$/.test(req.params.file)
+        ? new Response(Bun.file(`./public/fonts/${req.params.file}`))
+        : new Response("Not found", { status: 404 }),
+    ...apiRoutes,
   },
   development: process.env.NODE_ENV !== "production",
 });

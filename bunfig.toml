@@ -1,0 +1,3 @@
+# dev server: same asset handling as the production build (see externals.ts)
+[serve.static]
+plugins = ["./externals.ts"]

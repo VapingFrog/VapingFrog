@@ -1,10 +1,14 @@
 {
   "name": "vapingfrogs",
   "private": true,
-  "type": "module",
   "scripts": {
     "dev": "bun --hot server.ts",
-    "start": "NODE_ENV=production bun server.ts",
-    "test": "bun test"
+    "build": "bun test && bun build.ts",
+    "test": "bun test",
+    "admin": "bun admin.ts"
+  },
+  "type": "module",
+  "dependencies": {
+    "@noble/ciphers": "^2.4.0"
   }
 }

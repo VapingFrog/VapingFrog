@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it Works — Vaping Frogs Company</title>
+  <meta name="description" content="Encrypt and decrypt messages in your browser with XChaCha20-Poly1305. Your key never leaves your browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="ribbon">Est. MMXXVI &nbsp;·&nbsp; Purveyors of Sealed Correspondence &nbsp;·&nbsp; Pure amphibious discretion</div>
+
+  <div class="wrap">
+    <header class="compact">
+      <a href="/">
+        <div class="logo" aria-hidden="true"></div>
+        <h1>Vaping Frogs Company</h1>
+      </a>
+    </header>
+
+    <nav class="mainnav" aria-label="Main">
+      <ul>
+        <li><a href="/#bureau">Seal a Missive</a></li>
+        <li><a href="/#board-title">The Notice Board</a></li>
+        <li><a href="/how-it-works" aria-current="page">How it Works</a></li>
+        <li><a href="/about-us">About Us</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <h2 class="section-title">How it Works</h2>
+      <p class="lede">A plain account of what happens when you seal a missive, and of what we keep (very little).</p>
+
+      <ol class="steps">
+        <li><h3>Forge a Key</h3><p>Your browser draws 32 random bytes. That is your key. Nobody else has seen it.</p></li>
+        <li><h3>Seal the Missive</h3><p>Your words are encrypted on this very page. Out comes a token beginning <code>vf1.</code></p></li>
+        <li><h3>Send the Key Apart</h3><p>Send the token, or a link to its ledger entry. Pass the key by another road: in person, another app, carrier pigeon.</p></li>
+        <li><h3>Break the Seal</h3><p>The recipient finds the entry on the board (or pastes the token), adds the key, and reads your words.</p></li>
+      </ol>
+
+      <div class="ornament" aria-hidden="true">✦ ❦ ✦</div>
+
+      <section class="cards" aria-label="Principles">
+        <article class="card">
+          <div class="glyph" aria-hidden="true">🗝</div>
+          <h4>Of Keys Symmetrical</h4>
+          <p>The same key seals and unseals. Lose the key and the message is lost to the ages: no scholar, however learned, can recover it.</p>
+        </article>
+        <article class="card">
+          <div class="glyph" aria-hidden="true">⚗</div>
+          <h4>The Sodium Recipe</h4>
+          <p>XChaCha20-Poly1305, libsodium's cipher and that of modern end-to-end messengers: a 256-bit key, a fresh 192-bit nonce for every seal, and a tag that catches any tampering or wrong key. Messages are padded, so length gives little away.</p>
+        </article>
+        <article class="card">
+          <div class="glyph" aria-hidden="true">✉</div>
+          <h4>Your Key Stays With You</h4>
+          <p>All the work happens in your browser, with the audited <a href="https://github.com/paulmillr/noble-ciphers">noble-ciphers</a> library. We keep sealed tokens, never a key.</p>
+        </article>
+      </section>
+
+      <div class="ornament" aria-hidden="true">✦ ❦ ✦</div>
+
+      <section class="narrow" aria-labelledby="kept-title">
+        <h2 id="kept-title" class="section-title">What We Keep</h2>
+        <p class="section-sub">An honest inventory.</p>
+        <table class="kept">
+          <thead><tr><th>Item</th><th>Fate</th></tr></thead>
+          <tbody>
+            <tr><td>Your key</td><td>Never sent to us. Never stored. Never part of a link.</td></tr>
+            <tr><td>Your plain words</td><td>Never sent to us. Never stored.</td></tr>
+            <tr><td>The sealed token</td><td>Entered in the public ledger, if you tick the box, then erased for good (overwritten, not merely forgotten) after one hour, one day (the default) or one week: your choice.</td></tr>
+            <tr><td>Cookies &amp; trackers</td><td>None whatsoever.</td></tr>
+            <tr><td>Third parties</td><td>None. Even the fonts are served from here.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <div class="ornament" aria-hidden="true">✦ ❦ ✦</div>
+
+      <section class="narrow" aria-labelledby="dev-title">
+        <h2 id="dev-title" class="section-title">For the Technically Inclined</h2>
+        <p class="section-sub">A token is <code>vf1.</code> + base64url(nonce ‖ ciphertext ‖ tag), sealed with <a href="https://doc.libsodium.org/secret-key_cryptography/aead/chacha20-poly1305/xchacha20-poly1305_construction">XChaCha20-Poly1305</a> and <code>"vf1"</code> as associated data; the plaintext is padded to 256-byte blocks exactly like libsodium's <code>sodium_pad</code>. Any libsodium binding opens it; in Python, with PyNaCl:</p>
+<pre><code>from base64 import urlsafe_b64decode
+from nacl.bindings import crypto_aead_xchacha20poly1305_ietf_decrypt, sodium_unpad
+
+b64 = lambda s: urlsafe_b64decode(s + "=" * (-len(s) % 4))
+
+key, token = "your-key", "vf1.…"
+raw = b64(token.removeprefix("vf1."))
+padded = crypto_aead_xchacha20poly1305_ietf_decrypt(raw[24:], b"vf1", raw[:24], b64(key))
+print(sodium_unpad(padded, 256).decode())</code></pre>
+        <p class="notice">❧ <strong>A fair warning:</strong> like every encryption tool that lives in a web page, this one is only as honest as the code the server sends you. A strict Content Security Policy forbids the page from talking to anyone but us, but for secrets of real consequence, verify the code or run your own copy.</p>
+      </section>
+
+      <p class="cta"><a class="btn primary" href="/#bureau">Seal a Missive</a></p>
+    </main>
+  </div>
+
+  <footer>
+    <strong>Nothing to see here</strong>
+    just a frog chilling.
+    <small>© MMXXVI Vaping Frogs Company · All rights reserved</small>
+  </footer>
+</body>
+</html>

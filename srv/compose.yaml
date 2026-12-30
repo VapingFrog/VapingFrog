@@ -1,0 +1,34 @@
+# podman compose up -d --build
+# Cloudflare → host:8080 → web (nginx) → app (Bun API). Only web is published.
+name: vapingfrogs
+
+services:
+  web:
+    build: { context: ., dockerfile: Containerfile, target: web }
+    image: localhost/vapingfrogs-web
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    depends_on: [app]
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges]
+    mem_limit: 32m   # measured: ~10 MB RSS
+    pids_limit: 32
+
+  app:
+    build: { context: ., dockerfile: Containerfile, target: app }
+    image: localhost/vapingfrogs-app
+    volumes:
+      - data:/data
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges]
+    mem_limit: 64m   # measured: ~36 MB RSS idle, ~40 MB under load
+    pids_limit: 64
+
+volumes:
+  data:
